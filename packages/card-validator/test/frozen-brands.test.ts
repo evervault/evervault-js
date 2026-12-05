@@ -10,8 +10,9 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-// Frozen, so a mutation anywhere in validation would throw.
-const rangeBrand: CustomBrand = deepFreeze({
+// Frozen and `as const`: readonly to the type checker and to the runtime, so
+// a mutation anywhere in validation would throw.
+const rangeBrand = deepFreeze({
   name: "range-brand",
   isLocal: true,
   numberValidationRules: {
@@ -20,9 +21,9 @@ const rangeBrand: CustomBrand = deepFreeze({
     lengths: [16],
   },
   securityCodeValidationRules: { lengths: [4] },
-});
+} as const) satisfies CustomBrand;
 
-const prefixBrand: CustomBrand = deepFreeze({
+const prefixBrand = deepFreeze({
   name: "prefix-brand",
   isLocal: true,
   numberValidationRules: {
@@ -31,11 +32,11 @@ const prefixBrand: CustomBrand = deepFreeze({
     lengths: [16],
   },
   securityCodeValidationRules: { lengths: [3] },
-});
+} as const) satisfies CustomBrand;
 
-const customBrands = deepFreeze([rangeBrand, prefixBrand]);
+const customBrands = deepFreeze([rangeBrand, prefixBrand] as const);
 
-describe("validation with frozen brands", () => {
+describe("validation with readonly brands", () => {
   it("matches a [min, max] range on a frozen brand", () => {
     const result = validateNumber("8810000000000000", { customBrands });
     expect(result.localBrands).toEqual(["range-brand"]);
@@ -81,5 +82,15 @@ describe("validation with frozen brands", () => {
     expect(cvc("1234", "8810000000000000")).toBe(true);
     expect(cvc("123", "8810000000000000")).toBe(false);
     expect(cvc("123", "7700000000000000")).toBe(true);
+  });
+
+  it("does not let a brand be changed through its type", () => {
+    const brand: CustomBrand = rangeBrand;
+    // @ts-expect-error brand definitions are readonly
+    expect(() => (brand.name = "other")).toThrow(TypeError);
+    // @ts-expect-error their arrays are readonly too
+    expect(() => brand.numberValidationRules.lengths.push(15)).toThrow(
+      TypeError,
+    );
   });
 });
