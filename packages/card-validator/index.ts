@@ -41,14 +41,15 @@ export function getBin(cardNumber: string): string {
 
 function matchesRangeOrPrefix(
   cardNumber: string,
-  range: number | [number, number],
+  range: number | readonly [number, number],
 ): boolean {
-  if (Array.isArray(range)) {
-    if (range[0] && range[1]) {
-      return matchesRange(cardNumber, range[0], range[1]);
-    }
-  } else {
+  // `Array.isArray` does not narrow a readonly tuple
+  if (typeof range === "number") {
     return matchesPrefix(cardNumber, range);
+  }
+
+  if (range[0] && range[1]) {
+    return matchesRange(cardNumber, range[0], range[1]);
   }
 
   return false;

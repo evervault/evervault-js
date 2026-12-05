@@ -1,23 +1,23 @@
 import { CardBrandName } from "types";
 
 export type NumberValidationRules = {
-  luhnCheck: boolean;
-  ranges: Array<number | [number, number]>;
-  lengths: number[];
+  readonly luhnCheck: boolean;
+  readonly ranges: ReadonlyArray<number | readonly [number, number]>;
+  readonly lengths: readonly number[];
 };
 
 export type SecurityCodeValidationRules = {
-  lengths: number[];
+  readonly lengths: readonly number[];
 };
 
 type BrandDefinition<
   N extends string = string,
   Local extends boolean = boolean,
 > = {
-  name: N;
-  isLocal: Local;
-  numberValidationRules: NumberValidationRules;
-  securityCodeValidationRules: SecurityCodeValidationRules;
+  readonly name: N;
+  readonly isLocal: Local;
+  readonly numberValidationRules: NumberValidationRules;
+  readonly securityCodeValidationRules: SecurityCodeValidationRules;
 };
 
 export type DefaultBrand = BrandDefinition<CardBrandName>;
@@ -28,11 +28,11 @@ export type CardBrand = DefaultBrand;
 
 /** @deprecated No longer used internally */
 export type CardValidationOptions = {
-  acceptedBrands?: CardBrandName[];
+  readonly acceptedBrands?: readonly CardBrandName[];
 };
 
 export type CardNumberValidationOptions = {
-  customBrands?: CustomBrand[];
+  readonly customBrands?: readonly CustomBrand[];
 };
 
 export type CardNumberValidationResult = {
