@@ -31,8 +31,11 @@ import type { FieldProps, UseFormReturn } from "shared";
 import { Error } from "../Common/Error";
 import { Field } from "../Common/Field";
 import { Tooltip } from "../Common/Tooltip";
+import { BrowserFingerprint } from "../ThreeDSecure/BrowserFingerprint";
+import { useThreeDSProfiling } from "../ThreeDSecure/useThreeDSProfiling";
 import { resize } from "../utilities/resize";
 import { useMessaging } from "../utilities/useMessaging";
+import { useSearchParams } from "../utilities/useSearchParams";
 import { BrandIcon } from "./BrandIcon";
 import { CardCVC } from "./CardCVC";
 import { CardExpiry } from "./CardExpiry";
@@ -89,7 +92,7 @@ export function Card({ config }: { config: CardConfig }) {
 
   const seed = useMemo(
     () => declaredTree ?? legacyNodes(config),
-    [declaredTree, config]
+    [declaredTree, config],
   );
 
   const received = useSpec(on, seed);
@@ -104,7 +107,7 @@ export function Card({ config }: { config: CardConfig }) {
 
   const nodes = useMemo(
     () => applyCardSettingsToFields(refusal ? renderable : received, config),
-    [refusal, renderable, received, config]
+    [refusal, renderable, received, config],
   );
 
   useEffect(() => {
@@ -140,7 +143,7 @@ export function Card({ config }: { config: CardConfig }) {
   const errorText = (
     props: FieldProps,
     field: string,
-    code: string | undefined
+    code: string | undefined,
   ) => {
     if (!code) return undefined;
 
@@ -156,12 +159,12 @@ export function Card({ config }: { config: CardConfig }) {
   // `config.autoFocus`.
   const declaresAutoFocus = useMemo(
     () => [...declared].some(([, props]) => props.autoFocus !== undefined),
-    [declared]
+    [declared],
   );
 
   const autoFocusInput = useMemo(
     () => [...declared].find(([, props]) => props.autoFocus)?.[0],
-    [declared]
+    [declared],
   );
 
   const interacted = useRef(false);
@@ -205,7 +208,7 @@ export function Card({ config }: { config: CardConfig }) {
         .filter((node) => !skipped.includes(node))
         .flatMap(customFieldWarnings),
     ],
-    [nodes, skipped]
+    [nodes, skipped],
   );
 
   // In an effect, not the render body, so a re-render does not warn again.
@@ -294,6 +297,25 @@ export function Card({ config }: { config: CardConfig }) {
 
   const customFields = useCustomFields(nodes, () => sendChange(form));
 
+  const { app = "" } = useSearchParams();
+  const threeDS = useThreeDSProfiling({
+    enabled: config.threeDSProfiling === true,
+    app,
+    // Profile only a number the card component accepts.
+    cardNumber:
+      fields.includes("number") && validators.number(form.values) === undefined
+        ? form.values.number
+        : null,
+  });
+  const { profilingId } = threeDS;
+
+  // Sends a change event when the profiling ID arrives.
+  useEffect(() => {
+    if (profilingId !== null) sendChange(form);
+    // Only a new ID sends this change. The form sends its own changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profilingId]);
+
   // Only called after a render, once `customFields` exists.
   function sendChange(formState: UseFormReturn<CardForm>) {
     const triggerChange = async () => {
@@ -307,7 +329,8 @@ export function Card({ config }: { config: CardConfig }) {
           allow3DigitAmexCVC,
           cvcOptional,
           customBrands,
-        }
+          threeDSProfilingId: profilingId,
+        },
       );
 
       if (cardData.isComplete) {
@@ -323,7 +346,7 @@ export function Card({ config }: { config: CardConfig }) {
   // What the shopper typed in each half. A year typed before the month
   // isn't part of the form's date yet, so it's kept here.
   const [storedHalves, setStoredHalves] = useState(() =>
-    splitExpiry(form.values.expiry)
+    splitExpiry(form.values.expiry),
   );
   const split = expiry?.form === "split";
 
@@ -393,7 +416,8 @@ export function Card({ config }: { config: CardConfig }) {
                 allow3DigitAmexCVC,
                 cvcOptional,
                 customBrands,
-              }
+                threeDSProfilingId: profilingId,
+              },
             );
             send("EV_VALIDATED", data);
           })();
@@ -409,7 +433,8 @@ export function Card({ config }: { config: CardConfig }) {
       allow3DigitAmexCVC,
       cvcOptional,
       customBrands,
-    ]
+      profilingId,
+    ],
   );
 
   useEffect(
@@ -417,7 +442,7 @@ export function Card({ config }: { config: CardConfig }) {
       on("EV_UPDATE_NAME", (name) => {
         form.setValue("name", name);
       }),
-    [on, form]
+    [on, form],
   );
 
   const appliedDefaultName = useRef(config.defaultValues?.name);
@@ -659,7 +684,7 @@ export function Card({ config }: { config: CardConfig }) {
             declared.get(`expiry-${otherHalf}`)?.errorMessage,
         },
         "expiry",
-        form.errors?.expiry
+        form.errors?.expiry,
       );
       const registered = form.register("expiry", {
         onBlur: handleBlur("expiry"),
@@ -785,15 +810,26 @@ export function Card({ config }: { config: CardConfig }) {
   };
 
   return (
-    <fieldset
-      ev-component="card"
-      ev-valid={hasErrors ? "false" : "true"}
-      ev-fields={fields}
-      // A field list says nothing about layout, so the card lays it out; a
-      // declared tree is laid out exactly as written.
-      ev-layout={declaredTree ? undefined : "auto"}
-    >
-      {nodes.map(renderNode)}
-    </fieldset>
+    <>
+      <fieldset
+        ev-component="card"
+        ev-valid={hasErrors ? "false" : "true"}
+        ev-fields={fields}
+        // A field list says nothing about layout, so the card lays it out; a
+        // declared tree is laid out exactly as written.
+        ev-layout={declaredTree ? undefined : "auto"}
+      >
+        {nodes.map(renderNode)}
+      </fieldset>
+
+      {/* Outside the fieldset, so the card's layout never counts the frame. */}
+      {threeDS.method && (
+        <BrowserFingerprint
+          action={threeDS.method}
+          onComplete={threeDS.onMethodComplete}
+          onTimeout={threeDS.onMethodTimeout}
+        />
+      )}
+    </>
   );
 }

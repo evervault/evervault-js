@@ -95,6 +95,7 @@ export interface EvCard {
   autoProgress?: boolean;
   autoComplete?: boolean;
   preload?: boolean;
+  threeDSProfiling?: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed by the interface above
@@ -147,6 +148,7 @@ export class EvCard extends ElementBase {
     ["autoProgress", "flag"],
     ["autoComplete", "switch"],
     ["preload", "flag"],
+    ["threeDSProfiling", "flag"],
   ];
 
   // The browser reports these changing; the observer watches the children.
@@ -329,7 +331,7 @@ export class EvCard extends ElementBase {
           detail: payload,
           bubbles: true,
           composed: true,
-        })
+        }),
       );
     });
 
@@ -385,8 +387,9 @@ export class EvCard extends ElementBase {
         autoProgress: this.autoProgress,
         validation: this.validation,
         agentTools: this.#agentTools,
+        threeDSProfiling: this.threeDSProfiling,
       },
-      this.#client
+      this.#client,
     );
   }
 
@@ -463,7 +466,7 @@ export class EvCard extends ElementBase {
   #declaredClient() {
     if (!createClient) {
       console.error(
-        `<${EV_CARD_TAG_NAME}> was used before the SDK registered it`
+        `<${EV_CARD_TAG_NAME}> was used before the SDK registered it`,
       );
       return undefined;
     }
@@ -528,5 +531,5 @@ const OPTION_ATTRIBUTES = new Set(
   EvCard.reflections
     .map(([property]) => property)
     .filter((property) => !MOUNT_ONLY.has(property))
-    .map(attributeFor)
+    .map(attributeFor),
 );

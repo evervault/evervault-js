@@ -28,7 +28,7 @@ export function BrowserFingerprint({
       postedAction.current = action;
       postRedirectFrame(node, action.url, { threeDSMethodData: action.data });
     },
-    [action.data, action.url]
+    [action.data, action.url],
   );
 
   useEffect(() => {
@@ -64,6 +64,7 @@ export function BrowserFingerprint({
       style={{
         width: 0,
         height: 0,
+        border: 0,
         opacity: 0,
         position: "absolute",
       }}

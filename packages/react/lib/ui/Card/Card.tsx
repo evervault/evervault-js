@@ -54,16 +54,17 @@ export interface CardProps {
   customBrands?: CustomBrand[];
   agentTools?: AgentToolsConfig;
   preload?: boolean;
+  /** Opt-in, off by default. Profiles the browser for 3DS while the user types. */
+  threeDSProfiling?: boolean;
 }
 
-export const Card = React.forwardRef<CardRef, CardProps>(function Card(
-  props,
-  forwardedRef
-) {
-  // Children that render nothing for a moment must not remount the card.
-  if (props.children === undefined) {
-    return <OptionsCard {...props} ref={forwardedRef} />;
-  }
+export const Card = React.forwardRef<CardRef, CardProps>(
+  function Card(props, forwardedRef) {
+    // Children that render nothing for a moment must not remount the card.
+    if (props.children === undefined) {
+      return <OptionsCard {...props} ref={forwardedRef} />;
+    }
 
-  return <DeclaredCard {...props} ref={forwardedRef} />;
-});
+    return <DeclaredCard {...props} ref={forwardedRef} />;
+  },
+);

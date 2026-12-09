@@ -10,6 +10,7 @@ catalog:
   "@babel/core": ^7.29.6
   "@changesets/cli": ^3.0.1
   "@eslint/js": ^9.12.0
+  "@fingerprintjs/fingerprintjs": ^5.3.0
   "@inquirer/prompts": ^8.3.0
   "@peculiar/webcrypto": ^1.5.0
   "@playwright/test": ^1.63.0
@@ -52,7 +53,7 @@ catalog:
   jss: ^10.10.0
   jss-preset-default: ^10.10.0
   msw: ^2.15.0
-  next: ^16.4.1
+  next: ^16.4.5
   nock: ^14.0.17
   node-fetch: ^3
   nodemon: ^3.1.4
@@ -63,7 +64,7 @@ catalog:
   postcss: ^8.5.10
   postcss-load-config: ^4.0.1
   postcss-preset-env: ^11.3.2
-  prettier: ^2.8.8
+  prettier: ^3.9.10
   react: 19.2.7
   react-dom: 19.2.7
   react-native: 0.79.6
@@ -72,7 +73,7 @@ catalog:
   react-native-mask-input: ^1.2.3
   react-native-masked-text: ^1.13.0
   react-native-reanimated: ~3.17.5
-  react-native-safe-area-context: ^5.4.0
+  react-native-safe-area-context: ^5.11.1
   react-native-screens: ~4.11.1
   react-native-svg: ^15.15.5
   react-native-web: ^0.20.0

@@ -38,6 +38,7 @@ export class FakeEvCard extends HTMLElement {
       "translations",
       "autoComplete",
       "preload",
+      "threeDSProfiling",
     ]) {
       Object.defineProperty(this.prototype, setting, {
         // As on the element, a list reads back as a new array.
@@ -65,7 +66,7 @@ export function fakeClient() {
   };
   const evervault = { ui: { card: vi.fn(() => card) } };
   const client = Promise.resolve(
-    evervault
+    evervault,
   ) as unknown as PromisifiedEvervaultClient;
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (

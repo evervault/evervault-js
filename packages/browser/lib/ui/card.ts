@@ -25,6 +25,7 @@ export type CardSettings = Pick<
   | "allow3DigitAmexCVC"
   | "validation"
   | "agentTools"
+  | "threeDSProfiling"
 >;
 
 // Cross-origin iframes need the `tools` Permissions Policy delegated before
@@ -35,7 +36,7 @@ export function framePermissions(agentTools: CardOptions["agentTools"]) {
 
 export function cardSettingsConfig(
   settings: CardSettings,
-  client: EvervaultClient
+  client: EvervaultClient,
 ): CardFrameConfig {
   return {
     icons: settings.icons,
@@ -51,8 +52,9 @@ export function cardSettingsConfig(
     validation: settings.validation,
     agentTools: resolveAgentToolsConfig(
       settings.agentTools,
-      client.config.appId
+      client.config.appId,
     ),
+    threeDSProfiling: settings.threeDSProfiling,
   };
 }
 

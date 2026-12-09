@@ -1,5 +1,21 @@
 # example-apple-pay
 
+## 0.0.41
+
+### Patch Changes
+
+- Updated dependencies [a5950ac]
+  - @evervault/browser@2.74.0
+  - @evervault/js@2.27.0
+
+## 0.0.40
+
+### Patch Changes
+
+- Updated dependencies [ef15132]
+  - @evervault/browser@2.73.1
+  - @evervault/js@2.26.1
+
 ## 0.0.39
 
 ### Patch Changes
