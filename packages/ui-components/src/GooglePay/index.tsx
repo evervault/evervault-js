@@ -90,6 +90,14 @@ export function GooglePay({ config }: GooglePayProps) {
       return;
     }
 
+    if (config.transaction.type == "recurring") {
+      send(
+        "EV_GOOGLE_PAY_ERROR",
+        "Google Pay does not support recurring transactions.",
+      );
+      return;
+    }
+
     async function onLoad() {
       const appConfigPromise = getAppSDKConfig(app, apiConfig.apiUrl);
       const merchantPromise = getMerchant(app, config.transaction.merchantId);

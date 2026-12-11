@@ -805,6 +805,35 @@ describe("GooglePay button visibility from isReadyToPay response", () => {
     );
   });
 
+  it("sends an error for a recurring transaction without loading pay.js", () => {
+    const postMessage = vi.spyOn(window.parent, "postMessage");
+
+    render(
+      <GooglePay
+        config={
+          {
+            ...config,
+            transaction: { ...config.transaction, type: "recurring" },
+          } as GooglePayConfig
+        }
+      />,
+    );
+
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "EV_GOOGLE_PAY_ERROR",
+        payload: "Google Pay does not support recurring transactions.",
+      }),
+      "*",
+    );
+    expect(getInjectedScript()).toBeNull();
+    expect(createButtonMock).not.toHaveBeenCalled();
+    expect(postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "EV_GOOGLE_PAY_UNAVAILABLE" }),
+      "*",
+    );
+  });
+
   it("sends unavailable for a disbursement without loading pay.js", () => {
     const postMessage = vi.spyOn(window.parent, "postMessage");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
