@@ -99,7 +99,8 @@
       "compression@<1.8.2": "^1.8.2",
       "launch-editor@<2.14.2": "^2.14.2",
       "proxy-addr@<2.0.8": "^2.0.8",
-      "shell-quote@>=1.8.4 <1.11.0": "^1.11.0"
+      "shell-quote@>=1.8.4 <1.11.0": "^1.11.0",
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
     }
   },
   "packageManager": "pnpm@10.26.1+sha512.664074abc367d2c9324fdc18037097ce0a8f126034160f709928e9e9f95d98714347044e5c3164d65bd5da6c59c6be362b107546292a8eecb7999196e5ce58fa"
