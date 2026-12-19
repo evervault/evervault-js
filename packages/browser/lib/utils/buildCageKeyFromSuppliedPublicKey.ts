@@ -1,8 +1,8 @@
 import {
   base64StringToUint8Array,
+  ecPointCompress,
   uint8ArrayToBase64String,
-} from "../encoding";
-import ecPointCompress from "./ecPointCompress";
+} from "@repo/encryption/core";
 import type { KeyConfig } from "../config";
 
 export interface CageKey {
