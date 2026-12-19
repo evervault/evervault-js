@@ -346,13 +346,13 @@ export class CoreCrypto {
       bufferArray.push(...Array.from(role).map((c) => c.charCodeAt(0)));
     }
 
-    // "eo" (encryption origin) => 5 (Node SDK)
+    // "eo" (encryption origin) => 6 (JavaScript SDK)
     // Binary representation for a fixed string of length 2, followed by `eo`
     bufferArray.push(0xa2);
     bufferArray.push(...Array.from("eo").map((c) => c.charCodeAt(0)));
 
-    // Binary representation for the integer 5
-    bufferArray.push(5);
+    // Binary representation for the integer 6
+    bufferArray.push(6);
 
     // "et" (encryption timestamp) => current time
     // Binary representation for a fixed string of length 2, followed by `et`
