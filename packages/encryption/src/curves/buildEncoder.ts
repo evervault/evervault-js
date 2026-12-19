@@ -6,13 +6,13 @@ import {
   OctetString,
 } from "asn1js";
 import { hexStringToUint8Array } from "../encoding";
-import { type TP256Constants } from "./p256";
+import type { CurveConstants } from "./types";
 
 const PUBLIC_KEY_TYPE = "1.2.840.10045.2.1";
 const PRIME_FIELD = "1.2.840.10045.1.1";
 const VERSION = "01";
 
-const FieldId = (curveParams: TP256Constants) =>
+const FieldId = (curveParams: CurveConstants) =>
   new Sequence({
     name: "fieldID",
     value: [
@@ -31,7 +31,7 @@ const FieldId = (curveParams: TP256Constants) =>
     ],
   });
 
-const Curve = (curveParams: TP256Constants) =>
+const Curve = (curveParams: CurveConstants) =>
   new Sequence({
     name: "curve",
     value: [
@@ -53,7 +53,7 @@ const Curve = (curveParams: TP256Constants) =>
     ],
   });
 
-const ECParameters = (curveParams: TP256Constants) =>
+const ECParameters = (curveParams: CurveConstants) =>
   new Sequence({
     name: "ecParameters",
     value: [
@@ -84,7 +84,7 @@ const ECParameters = (curveParams: TP256Constants) =>
     ],
   });
 
-const AlgorithmIdentifier = (curveParams: TP256Constants) =>
+const AlgorithmIdentifier = (curveParams: CurveConstants) =>
   new Sequence({
     name: "algorithm",
     value: [
@@ -97,7 +97,7 @@ const AlgorithmIdentifier = (curveParams: TP256Constants) =>
   });
 
 const SubjectPublicKeyInfo = (
-  curveParams: TP256Constants,
+  curveParams: CurveConstants,
   decompressedKey: string
 ) =>
   new Sequence({
@@ -111,7 +111,7 @@ const SubjectPublicKeyInfo = (
     ],
   });
 
-export default function buildEncoder(curveParams: TP256Constants) {
+export default function buildEncoder(curveParams: CurveConstants) {
   /**
    * @param {string} decompressedKey
    * */

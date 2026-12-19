@@ -2,25 +2,27 @@ import {
   base64StringToUint8Array,
   ecPointCompress,
   uint8ArrayToBase64String,
+  type Curve,
 } from "@repo/encryption/core";
 import type { KeyConfig } from "../config";
 
-export interface CageKey {
-  ecdhP256KeyUncompressed: string;
-  ecdhP256Key: string;
-  readonly isDebugMode: false;
-}
-
 export default function buildCageKeyFromSuppliedPublicKey(
   publicKey: string,
-): CageKey {
+  curve: Curve,
+): KeyConfig {
   const compressedKey = ecPointCompress(base64StringToUint8Array(publicKey));
   const compressedKeyString = uint8ArrayToBase64String(
     new Uint8Array(compressedKey),
   );
-  return {
-    ecdhP256KeyUncompressed: publicKey,
-    ecdhP256Key: compressedKeyString,
-    isDebugMode: false,
-  } satisfies KeyConfig;
+  return curve === "P-384"
+    ? {
+        ecdhP384KeyUncompressed: publicKey,
+        ecdhP384Key: compressedKeyString,
+        isDebugMode: false,
+      }
+    : {
+        ecdhP256KeyUncompressed: publicKey,
+        ecdhP256Key: compressedKeyString,
+        isDebugMode: false,
+      };
 }

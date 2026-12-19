@@ -1,21 +1,25 @@
-import { createEncryptionConfig } from "./config";
+import { createEncryptionConfig, DEFAULT_CURVE } from "./config";
 import { CoreCrypto } from "./crypto";
 import { base64StringToUint8Array } from "./encoding";
 import { KEYS_URL } from "./env";
+import type { Curve } from "./curves";
 import { AppKey } from "./types";
 import { isEmptyString } from "./utils/datatypes";
 import deriveSharedSecret from "./utils/deriveSharedSecret";
+import selectAppKey from "./utils/selectAppKey";
 
 export default class Encryption {
   team: string;
   app: string;
+  curve: Curve;
   #cryptoPromise: Promise<CoreCrypto>;
   // TODO: Support debug mode
   #debugMode: boolean = false;
 
-  constructor(team: string, app: string) {
+  constructor(team: string, app: string, curve: Curve = DEFAULT_CURVE) {
     this.team = team;
     this.app = app;
+    this.curve = curve;
     this.#cryptoPromise = this.#setupCrypto();
   }
 
@@ -31,12 +35,12 @@ export default class Encryption {
 
   // TODO: Support public keys and debug keys
   async #setupCrypto() {
-    const key = await this.#getKey();
+    const key = selectAppKey(await this.#getKey(), this.curve);
 
     const keyPair = await window.crypto.subtle.generateKey(
       {
         name: "ECDH",
-        namedCurve: "P-256",
+        namedCurve: this.curve,
       },
       true,
       ["deriveBits", "deriveKey"]
@@ -44,15 +48,16 @@ export default class Encryption {
 
     const derivedAesKey = await deriveSharedSecret(
       keyPair,
-      key.ecdhP256KeyUncompressed,
-      keyPair.publicKey
+      key.uncompressed,
+      keyPair.publicKey,
+      this.curve
     );
 
     return new CoreCrypto(
-      base64StringToUint8Array(key.ecdhP256Key),
+      base64StringToUint8Array(key.compressed),
       keyPair.publicKey,
       derivedAesKey,
-      createEncryptionConfig(),
+      createEncryptionConfig(undefined, this.curve),
       this.#debugMode
     );
   }

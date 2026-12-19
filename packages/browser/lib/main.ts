@@ -1,7 +1,13 @@
-import getConfig, { ConfigUrls, SdkContext } from "./config";
+import getConfig, {
+  ConfigUrls,
+  Curve,
+  DEBUG_KEY_CURVE,
+  KeyConfig,
+  SdkContext,
+} from "./config";
 import { CoreCrypto, Http, Forms, Input } from "./core";
 import { CageKey } from "./core/http";
-import { base64StringToUint8Array } from "@repo/encryption/core";
+import { base64StringToUint8Array, selectAppKey } from "@repo/encryption/core";
 import UIComponents from "./ui";
 import {
   Datatypes,
@@ -43,6 +49,12 @@ export interface CustomConfig {
   urls?: ConfigUrls;
   publicKey?: string;
   appKey?: CageKey;
+  /**
+   * The curve to encrypt with. The default is `"P-384"`. Set `"P-256"` to keep
+   * the output of earlier SDK versions. A `publicKey` sets the curve from its
+   * own length, so with a `publicKey` this option must match it or be unset.
+   */
+  curve?: Curve;
 }
 
 export interface EvervaultRequestProps {
@@ -94,6 +106,7 @@ export default class EvervaultClient {
       appId,
       customConfig?.urls,
       customConfig?.publicKey,
+      customConfig?.curve,
     );
 
     const context = getContext(
@@ -132,6 +145,7 @@ export default class EvervaultClient {
       appUuid,
       customConfig?.urls,
       customConfig?.publicKey,
+      customConfig?.curve,
     );
 
     const context = getContext(
@@ -159,24 +173,29 @@ export default class EvervaultClient {
 
   // TODO: make this private
   async loadKeys(appPublicKey: CageKey | undefined) {
-    let appKey;
+    let appKey: KeyConfig | CageKey;
+    let { curve } = this.config.encryption;
     if (this.config.encryption.publicKey) {
       appKey = buildCageKeyFromSuppliedPublicKey(
         this.config.encryption.publicKey,
+        curve,
       );
     } else if (this.isInDebugMode()) {
       // debug mode being set true will override the public key
       appKey = this.config.debugKey;
+      curve = DEBUG_KEY_CURVE;
     } else if (appPublicKey) {
       appKey = appPublicKey;
     } else {
       appKey = await this.http.getCageKey();
     }
 
+    const key = selectAppKey(appKey, curve);
+
     const keyPair = await window.crypto.subtle.generateKey(
       {
         name: "ECDH",
-        namedCurve: "P-256",
+        namedCurve: curve,
       },
       true,
       ["deriveBits", "deriveKey"],
@@ -184,15 +203,16 @@ export default class EvervaultClient {
 
     const derivedAesKey = await deriveSharedSecret(
       keyPair,
-      appKey.ecdhP256KeyUncompressed,
+      key.uncompressed,
       keyPair.publicKey,
+      curve,
     );
 
     return new CoreCrypto(
-      base64StringToUint8Array(appKey.ecdhP256Key),
+      base64StringToUint8Array(key.compressed),
       keyPair.publicKey,
       derivedAesKey,
-      this.config.encryption,
+      { ...this.config.encryption, curve },
       this.isInDebugMode(),
     );
   }
