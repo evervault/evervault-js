@@ -1,4 +1,4 @@
-import { EncryptionSubConfig } from "./config";
+import { CURVE_FORMATS, EncryptionSubConfig } from "./config";
 import { uint8ArrayToBase64String, utf8StringToUint8Array } from "./encoding";
 import * as Datatypes from "./utils/datatypes";
 import * as errors from "./utils/errors";
@@ -42,12 +42,14 @@ async function formatEncryptedData(
 }
 
 async function formatEncryptedFileOrBlob(
+  fileVersionNumber: number,
   keyIv: Uint8Array,
   ecdhPublicKey: CryptoKey,
   encryptedData: ArrayBuffer,
   isDebug: boolean
 ): Promise<Blob>;
 async function formatEncryptedFileOrBlob(
+  fileVersionNumber: number,
   keyIv: Uint8Array,
   ecdhPublicKey: CryptoKey,
   encryptedData: ArrayBuffer,
@@ -55,6 +57,7 @@ async function formatEncryptedFileOrBlob(
   fileName: string
 ): Promise<File>;
 async function formatEncryptedFileOrBlob(
+  fileVersionNumber: number,
   keyIv: Uint8Array,
   ecdhPublicKey: CryptoKey,
   encryptedData: ArrayBuffer,
@@ -62,6 +65,7 @@ async function formatEncryptedFileOrBlob(
   fileName?: string
 ): Promise<File>;
 async function formatEncryptedFileOrBlob(
+  fileVersionNumber: number,
   keyIv: Uint8Array,
   ecdhPublicKey: CryptoKey,
   encryptedData: ArrayBuffer,
@@ -77,9 +81,19 @@ async function formatEncryptedFileOrBlob(
   const evEncryptedFileIdentifier = new Uint8Array([
     0x25, 0x45, 0x56, 0x45, 0x4e, 0x43,
   ]);
-  const versionNumber = new Uint8Array([0x03]);
-  const offsetToData = new Uint8Array([0x37, 0x00]);
+  const versionNumber = new Uint8Array([fileVersionNumber]);
   const flags = isDebug ? new Uint8Array([0x01]) : new Uint8Array([0x00]);
+  // The header is the identifier, the version, this offset, the compressed key,
+  // the IV and the flags. The key length depends on the curve (0x37 for P-256).
+  const dataOffset =
+    evEncryptedFileIdentifier.length +
+    versionNumber.length +
+    2 +
+    compressedKey.length +
+    keyIv.length +
+    flags.length;
+  // 2 bytes, little-endian
+  const offsetToData = new Uint8Array([dataOffset & 0xff, dataOffset >> 8]);
 
   const fileHeaders = concatUint8Arrays([
     evEncryptedFileIdentifier,
@@ -147,13 +161,7 @@ export class CoreCrypto {
       dataTypeNumber = 2;
     }
 
-    const versionNumber = 1; // browser sdk only has QkTC
-
-    if (versionNumber === undefined) {
-      throw new Error(
-        "This encryption version does not have a version number for AAD"
-      );
-    }
+    const versionNumber = CURVE_FORMATS[this.#config.curve].aadVersionNumber;
 
     const exportableEcdhPublicKeyUncompressed =
       await window.crypto.subtle.exportKey("raw", this.#ecdhPublicKey);
@@ -249,6 +257,7 @@ export class CoreCrypto {
             if (dataContainer instanceof File) {
               resolve(
                 formatEncryptedFileOrBlob(
+                  CURVE_FORMATS[this.#config.curve].fileVersionNumber,
                   keyIv,
                   this.#ecdhPublicKey,
                   encrypted,
@@ -259,6 +268,7 @@ export class CoreCrypto {
             } else {
               resolve(
                 formatEncryptedFileOrBlob(
+                  CURVE_FORMATS[this.#config.curve].fileVersionNumber,
                   keyIv,
                   this.#ecdhPublicKey,
                   encrypted,
@@ -289,7 +299,7 @@ export class CoreCrypto {
       ["encrypt"]
     );
 
-    const version = this.#config.versions.BFS;
+    const { version } = CURVE_FORMATS[this.#config.curve];
     const metadataBytes = CoreCrypto.#buildMetadata(
       Math.floor(Date.now() / 1000),
       role

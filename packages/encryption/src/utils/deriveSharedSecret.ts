@@ -1,4 +1,4 @@
-import * as P256 from "../curves/p256";
+import { CURVES, type Curve } from "../curves";
 import {
   base64StringToUint8Array,
   uint8ArrayToBase64String,
@@ -8,31 +8,29 @@ import concatUint8Arrays from "./concatUint8Arrays";
 export default async function deriveSharedSecret(
   ecdh: CryptoKeyPair,
   publicKey: string,
-  ephemeralPublicKey: CryptoKey
+  ephemeralPublicKey: CryptoKey,
+  curve: Curve
 ): Promise<ArrayBuffer> {
-  // Convert to a P256 `CryptoKey` object
   const importedPublicKey = await window.crypto.subtle.importKey(
     "raw",
     base64StringToUint8Array(publicKey),
     {
       name: "ECDH",
-      namedCurve: "P-256",
+      namedCurve: curve,
     },
     true,
     []
   );
-  const secret = await window.crypto.subtle.deriveKey(
+  // Take the whole shared secret. Deriving an AES-256 key from it, as this
+  // code did before, keeps only the first 256 bits: that is all of a P-256
+  // secret but only part of a P-384 one.
+  const exportableSecret = await window.crypto.subtle.deriveBits(
     {
       name: "ECDH",
       public: importedPublicKey,
     },
     ecdh.privateKey,
-    {
-      name: "AES-GCM",
-      length: 256,
-    },
-    true,
-    ["encrypt", "decrypt"]
+    CURVES[curve].sharedSecretBits
   );
 
   // Convert from `CryptoKey` object to an ArrayBuffer
@@ -40,8 +38,6 @@ export default async function deriveSharedSecret(
     "raw",
     ephemeralPublicKey
   );
-
-  const exportableSecret = await window.crypto.subtle.exportKey("raw", secret);
 
   // run a kdf to protect the secret key
   // 1. practical: https://crypto.stackexchange.com/questions/48047/can-a-raw-ecdh-shared-secret-be-used-directly-for-encryption
@@ -54,11 +50,13 @@ export default async function deriveSharedSecret(
   const concatSecret = concatUint8Arrays([
     new Uint8Array(exportableSecret),
     new Uint8Array([0x00, 0x00, 0x00, 0x01]),
-    P256.encodePublicKey(
+    CURVES[curve].encodePublicKey(
       uint8ArrayToBase64String(new Uint8Array(exportableEphemeralPublicKey))
     ),
   ]);
 
+  // TODO(P-384): confirm the KDF hash for P-384 with the backend. The AES key
+  // must stay 32 bytes, so SHA-384 would also need a rule for truncation.
   const hashDigest = await window.crypto.subtle.digest("SHA-256", concatSecret);
   return hashDigest;
 }

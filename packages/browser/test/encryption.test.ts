@@ -9,6 +9,11 @@ const encryptedStringRegex =
 const debugStringRegex =
   /((ev(:|%3A))(debug(:|%3A))(([A-z0-9+/=%]+)(:|%3A))?((number|boolean|string)(:|%3A))?(([A-z0-9+/=%]+)(:|%3A)){3}(\$|%24))|(((eyJ[A-z0-9+=.]+){2})([\w]{8}(-[\w]{4}){3}-[\w]{12}))/;
 
+// The flags byte is the last byte before the encrypted data. Its position depends on the length of the
+// ephemeral key (P-256: 33 bytes, P-384: 49 bytes), so read it from the header's data offset
+// (little-endian, bytes 7 and 8).
+const flagsIndex = (data: Buffer) => data.readUInt16LE(7) - 1;
+
 interface Person {
   name: string;
   employer: {
@@ -159,7 +164,7 @@ describe("File Encryption", () => {
     // Test that the debug flag is not set
     assert(
       Buffer.compare(
-        new Uint8Array(data.subarray(54, 55)),
+        new Uint8Array(data.subarray(flagsIndex(data), flagsIndex(data) + 1)),
         new Uint8Array(Buffer.from([0x00])),
       ) === 0,
     );
@@ -184,7 +189,7 @@ describe("File Encryption", () => {
     // Test that the debug flag is set
     assert(
       Buffer.compare(
-        new Uint8Array(data.subarray(54, 55)),
+        new Uint8Array(data.subarray(flagsIndex(data), flagsIndex(data) + 1)),
         new Uint8Array(Buffer.from([0x01])),
       ) === 0,
     );
@@ -215,7 +220,7 @@ describe("File Encryption", () => {
     // Test that the debug flag is not set
     assert(
       Buffer.compare(
-        new Uint8Array(data.subarray(54, 55)),
+        new Uint8Array(data.subarray(flagsIndex(data), flagsIndex(data) + 1)),
         new Uint8Array(Buffer.from([0x00])),
       ) === 0,
     );
@@ -239,7 +244,7 @@ describe("File Encryption", () => {
     // Test that the debug flag is set
     assert(
       Buffer.compare(
-        new Uint8Array(data.subarray(54, 55)),
+        new Uint8Array(data.subarray(flagsIndex(data), flagsIndex(data) + 1)),
         new Uint8Array(Buffer.from([0x01])),
       ) === 0,
     );

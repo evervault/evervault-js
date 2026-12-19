@@ -8,6 +8,8 @@ export interface CageKey {
   ecdhKey: string;
   ecdhP256Key: string;
   ecdhP256KeyUncompressed: string;
+  ecdhP384Key?: string;
+  ecdhP384KeyUncompressed?: string;
   isDebugMode: boolean;
 }
 
