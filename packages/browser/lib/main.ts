@@ -1,7 +1,7 @@
 import getConfig, { ConfigUrls, SdkContext } from "./config";
 import { CoreCrypto, Http, Forms, Input } from "./core";
 import { CageKey } from "./core/http";
-import { base64StringToUint8Array } from "./encoding";
+import { base64StringToUint8Array } from "@repo/encryption/core";
 import UIComponents from "./ui";
 import {
   Datatypes,

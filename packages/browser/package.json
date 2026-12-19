@@ -40,7 +40,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "asn1js": "catalog:",
+    "@repo/encryption": "workspace:*",
     "deepmerge": "catalog:",
     "events": "catalog:",
     "shared": "workspace:*",

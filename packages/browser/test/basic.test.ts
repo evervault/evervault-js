@@ -2,8 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { describe, assert, it, beforeAll, afterAll, afterEach } from "vitest";
 import EvervaultClient from "../lib/main";
-import { getContext } from "../lib/utils";
-import { DecryptError } from "../lib/utils/errors";
+import { errors, getContext } from "../lib/utils";
 import { setupCrypto } from "./setup";
 
 const encryptedStringRegex =
@@ -89,7 +88,7 @@ describe("decrypt", () => {
         await ev.decrypt("invalid", "encryptedString");
         assert(false); // should not reach here
       } catch (err) {
-        assert(err instanceof DecryptError);
+        assert(err instanceof errors.DecryptError);
       }
     });
   });

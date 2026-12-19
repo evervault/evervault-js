@@ -1,3 +1,10 @@
+import {
+  createEncryptionConfig,
+  type EncryptionSubConfig,
+} from "@repo/encryption/core";
+
+export type { EncryptionSubConfig };
+
 const KEYS_URL = "https://keys.evervault.com";
 const INPUTS_ORIGIN = "https://inputs.evervault.com";
 const API_URL = "https://api.evervault.com";
@@ -38,36 +45,6 @@ const DEFAULT_CONFIG_URLS = {
   inputsOrigin: INPUTS_ORIGIN,
   componentsUrl: UI_COMPONENTS_URL,
 } satisfies ConfigUrls;
-
-const MAX_FILE_SIZE_IN_MB = 25 as const;
-
-const encryptionConstants = {
-  cipherAlgorithm: "aes-256-gcm" as const,
-  keyLength: 32 as const, // bytes
-  ivLength: 12 as const, // bytes
-  authTagLength: 128 as const, // bits
-  publicHash: "sha256" as const,
-  versions: {
-    NOC: "NOC" as const, // (Tk9D) NIST-P256 KDF
-    BFS: "QkTC" as const, // (TENZ) NIST-P256 KDF with metadata
-  },
-  header: {
-    iss: "evervault" as const,
-    version: 1 as const,
-  },
-  maxFileSizeInMB: MAX_FILE_SIZE_IN_MB,
-  maxFileSizeInBytes: MAX_FILE_SIZE_IN_MB * 1024 * 1024,
-};
-
-export type EncryptionSubConfig = typeof encryptionConstants & {
-  publicKey?: string;
-};
-
-const createEncryptionConfig = (publicKey?: string) =>
-  ({
-    ...encryptionConstants,
-    publicKey,
-  }) satisfies EncryptionSubConfig;
 
 const debugKey = {
   ecdhP256KeyUncompressed:
