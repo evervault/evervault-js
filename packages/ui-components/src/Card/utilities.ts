@@ -133,13 +133,13 @@ function isComplete(
     if (!expiryValidation.isValid) return false;
   }
 
+  const isCvcSkipped = opts?.cvcOptional && form.values.cvc.length === 0;
   if (
     fields.includes("cvc") &&
-    !(opts?.cvcOptional && form.values.cvc.length === 0)
+    !isCvcSkipped &&
+    !isCvcAccepted(form.values.cvc, form.values.number, opts)
   ) {
-    if (!isCvcAccepted(form.values.cvc, form.values.number, opts)) {
-      return false;
-    }
+    return false;
   }
 
   return true;
