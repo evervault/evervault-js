@@ -1,5 +1,11 @@
 # @evervault/inputs-e2e-tests
 
+## 1.0.57
+
+### Patch Changes
+
+- @evervault/inputs@2.18.59
+
 ## 1.0.56
 
 ### Patch Changes

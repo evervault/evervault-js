@@ -1,5 +1,13 @@
 # example-react-google-wallet
 
+## 0.3.63
+
+### Patch Changes
+
+- Updated dependencies [db0c9a7]
+  - @evervault/browser@2.74.1
+  - @evervault/react@2.35.0
+
 ## 0.3.62
 
 ### Patch Changes

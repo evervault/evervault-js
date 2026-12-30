@@ -1,5 +1,12 @@
 # @evervault/ui-components-e2e-tests
 
+## 1.2.47
+
+### Patch Changes
+
+- Updated dependencies [db0c9a7]
+  - @evervault/ui-components@1.47.1
+
 ## 1.2.46
 
 ### Patch Changes
