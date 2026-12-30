@@ -3,8 +3,8 @@ import {
   validateExpiry,
   validateCVC,
   CardNumberValidationResult,
+  isDefaultCardBrand,
 } from "@evervault/card-validator";
-import { CARD_BRAND_NAMES } from "./types";
 import type { CardBrandName, CardField, CardPayload } from "./types";
 import { type CardFormValues } from "./schema";
 import { DeepPartial, UseFormReturn } from "react-hook-form";
@@ -145,7 +145,7 @@ export async function formatPayload(
     card: {
       name: values.name ?? null,
       brand,
-      localBrands: localBrands.filter(isCardBrandName),
+      localBrands: localBrands.filter(isDefaultCardBrand),
       bin,
       lastFour,
       expiry: formatExpiry(values.expiry ?? ""),
@@ -227,10 +227,6 @@ export function nameMatches(name: string, settings: CardFieldSettings = {}) {
       ? undefined
       : compilePattern(settings.pattern);
   return !pattern || pattern.test(name);
-}
-
-function isCardBrandName(brand: string): brand is CardBrandName {
-  return (CARD_BRAND_NAMES as readonly string[]).includes(brand);
 }
 
 export function isAcceptedBrand(

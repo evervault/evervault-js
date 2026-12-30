@@ -1,22 +1,6 @@
-export const CARD_BRAND_NAMES = [
-  "american-express",
-  "visa",
-  "mastercard",
-  "discover",
-  "jcb",
-  "diners-club",
-  "unionpay",
-  "maestro",
-  "mir",
-  "elo",
-  "hipercard",
-  "hiper",
-  "szep",
-  "uatp",
-  "rupay",
-] as const;
+import type { CardBrandName } from "@evervault/card-validator";
 
-export type CardBrandName = (typeof CARD_BRAND_NAMES)[number];
+export type { CardBrandName };
 
 export interface CardConfig {
   /**

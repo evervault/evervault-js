@@ -4,6 +4,7 @@ import {
   validateCVC,
   CardNumberValidationResult,
   CardNumberValidationOptions,
+  isDefaultCardBrand,
 } from "@evervault/card-validator";
 import { PromisifiedEvervaultClient } from "@evervault/react";
 import { customFieldError, isRefusedAmexCvc, UseFormReturn } from "shared";
@@ -19,7 +20,6 @@ import type {
   CardPayload,
   SwipedCard,
 } from "types";
-import { CARD_BRAND_NAMES } from "types";
 
 // `errors` holds only the errors shown so far.
 export interface CustomFields {
@@ -180,10 +180,6 @@ export async function swipePayload(
       year: values.year,
     },
   };
-}
-
-function isDefaultCardBrand(brand: string): brand is CardBrandName {
-  return (CARD_BRAND_NAMES as string[]).includes(brand);
 }
 
 export function isBrandSupported(
