@@ -37,6 +37,7 @@ export function useForm<T extends object>({
   const validators = useRef(validate);
   const triggerChange = useRef(false);
   const validationCallback = useRef<ValidationCallback<T> | null>(null);
+  const blurred = useRef(new Set<keyof T>());
   const [values, setValues] = useState<T>(initialValues);
   const [errors, setErrors] = useState<UseFormReturn<T>["errors"]>(
     {} as UseFormReturn<T>["errors"],
@@ -85,7 +86,8 @@ export function useForm<T extends object>({
         if (
           field === "number" &&
           previousErrors?.["cvc" as keyof T] == null &&
-          nextValues?.["cvc" as keyof T]
+          nextValues?.["cvc" as keyof T] &&
+          blurred.current.has("cvc" as keyof T)
         ) {
           fieldsToValidate.push("cvc");
         }
@@ -169,6 +171,7 @@ export function useForm<T extends object>({
       },
     ) => {
       const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        blurred.current.add(name);
         validateField(name);
         events?.onBlur?.(e);
       };

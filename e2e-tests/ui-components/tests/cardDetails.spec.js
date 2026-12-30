@@ -718,6 +718,43 @@ test.describe("card component", () => {
     await expect.poll(async () => lastChange.isComplete).toBeFalsy();
   });
 
+  test("re-checks a left CVC when the number changes", async ({ page }) => {
+    await page.evaluate(() => {
+      const card = window.evervault.ui.card({ allow3DigitAmexCVC: false });
+      card.mount("#form");
+    });
+
+    const frame = page.frameLocator("iframe[data-evervault]");
+    await frame.getByLabel("Number").fill("4242424242424242");
+    await frame.getByLabel("CVC").fill("123");
+    await frame.getByLabel("CVC").blur();
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+    await frame.getByLabel("Number").fill("378282246310005");
+    await expect(frame.getByText("Your CVC is invalid")).toBeVisible();
+    await frame.getByLabel("Number").fill("4242424242424242");
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+  });
+
+  test("shows no CVC error for an unreached CVC when the number changes", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const card = window.evervault.ui.card({ allow3DigitAmexCVC: false });
+      card.mount("#form");
+    });
+
+    const frame = page.frameLocator("iframe[data-evervault]");
+    await frame.getByLabel("Number").fill("4242424242424242");
+    await frame.getByLabel("CVC").evaluate((input) => {
+      input.value = "123";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await expect(frame.getByLabel("CVC")).toHaveValue("123");
+    await frame.getByLabel("Number").fill("378282246310005");
+    await expect(frame.getByLabel("Number")).toBeFocused();
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+  });
+
   test("clean theme matches snapshot", async ({ page }) => {
     await page.evaluate(() => {
       const card = window.evervault.ui.card({
