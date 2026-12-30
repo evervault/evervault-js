@@ -59,9 +59,7 @@ export async function changePayload(
       lastFour,
       number: isValidCardNumber ? await encryptedNumber(ev, number) : null,
       expiry: formatExpiry(expiry),
-      cvc: await encryptedCVC(ev, cvc, number, {
-        customBrands: opts?.customBrands,
-      }),
+      cvc: await encryptedCVC(ev, cvc, number, opts),
     },
     fields: await encryptedFields(ev, checked),
     isValid: form.isValid,
@@ -139,21 +137,7 @@ function isComplete(
     fields.includes("cvc") &&
     !(opts?.cvcOptional && form.values.cvc.length === 0)
   ) {
-    const cardValidation = validateNumber(form.values.number, {
-      customBrands: opts?.customBrands,
-    });
-    const cvcValidation = validateCVC(form.values.cvc, form.values.number, {
-      customBrands: opts?.customBrands,
-    });
-    if (!cvcValidation.isValid) return false;
-
-    if (
-      isRefusedAmexCvc(
-        form.values.cvc,
-        cardValidation.brand,
-        opts?.allow3DigitAmexCVC,
-      )
-    ) {
+    if (!isCvcAccepted(form.values.cvc, form.values.number, opts)) {
       return false;
     }
   }
@@ -239,15 +223,27 @@ async function encryptedFields(
   return Object.fromEntries(entries);
 }
 
+// Valid for the card number and allowed by allow3DigitAmexCVC.
+function isCvcAccepted(
+  cvc: string,
+  cardNumber: string,
+  opts?: CardNumberValidationOptions & { allow3DigitAmexCVC?: boolean },
+) {
+  const { brand } = validateNumber(cardNumber, opts);
+
+  return (
+    validateCVC(cvc, cardNumber, opts).isValid &&
+    !isRefusedAmexCvc(cvc, brand, opts?.allow3DigitAmexCVC)
+  );
+}
+
 async function encryptedCVC(
   ev: PromisifiedEvervaultClient,
   cvc: string,
   cardNumber: string,
-  opts?: CardNumberValidationOptions,
+  opts?: CardNumberValidationOptions & { allow3DigitAmexCVC?: boolean },
 ) {
-  const { isValid } = validateCVC(cvc, cardNumber, opts);
-
-  if (!isValid) return null;
+  if (!isCvcAccepted(cvc, cardNumber, opts)) return null;
   return ev.encrypt(cvc);
 }
 

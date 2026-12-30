@@ -7,7 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Card } from "../src/Card";
 import type { CardConfig } from "../src/Card/types";
-import type { CardSpecNode } from "types";
+import type { CardPayload, CardSpecNode } from "types";
 import { field, input, node, row, settle, spec } from "./helpers/card";
 
 vi.mock("@evervault/react", () => ({
@@ -47,6 +47,13 @@ function errorOf(container: HTMLElement, name: string) {
 }
 
 const NUMBER = "4242424242424242";
+
+function lastChange() {
+  return send.mock.calls
+    .filter(([type]) => type === "EV_CHANGE")
+    .map(([, payload]) => payload as CardPayload)
+    .at(-1);
+}
 
 describe("autoprogress for each field", () => {
   it("advances from a field declaring autoprogress", async () => {
@@ -267,6 +274,41 @@ describe("validation for each field", () => {
     fireEvent.blur(input(container, "cvc"));
 
     await waitFor(() => expect(errorOf(container, "cvc")).toBeTruthy());
+  });
+
+  it("leaves a refused 3-digit Amex security code out of the payload", async () => {
+    const container = card([
+      node("number"),
+      node("cvc", "cvc", { allow3digitamex: "false" }),
+    ]);
+
+    await userEvent.type(input(container, "number"), "378282246310005");
+    await userEvent.type(input(container, "cvc"), "123");
+    await settle();
+
+    expect(lastChange()?.card.cvc).toBeNull();
+  });
+
+  it("leaves a refused 3-digit Amex security code out with the card's deprecated option", async () => {
+    const container = card([node("number"), node("cvc")], {
+      allow3DigitAmexCVC: false,
+    });
+
+    await userEvent.type(input(container, "number"), "378282246310005");
+    await userEvent.type(input(container, "cvc"), "123");
+    await settle();
+
+    expect(lastChange()?.card.cvc).toBeNull();
+  });
+
+  it("encrypts a 3-digit Amex security code the field allows", async () => {
+    const container = card([node("number"), node("cvc")]);
+
+    await userEvent.type(input(container, "number"), "378282246310005");
+    await userEvent.type(input(container, "cvc"), "123");
+    await settle();
+
+    expect(lastChange()?.card.cvc).toBe("encrypted(123)");
   });
 
   it("takes a custom field's rules from the card", async () => {
