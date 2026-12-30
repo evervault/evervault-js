@@ -755,6 +755,24 @@ test.describe("card component", () => {
     await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
   });
 
+  test("shows no CVC error while a left CVC's number is edited", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const card = window.evervault.ui.card({ allow3DigitAmexCVC: false });
+      card.mount("#form");
+    });
+
+    const frame = page.frameLocator("iframe[data-evervault]");
+    await frame.getByLabel("Number").fill("4242424242424242");
+    await frame.getByLabel("CVC").fill("123");
+    await frame.getByLabel("CVC").blur();
+    await frame.getByLabel("Number").fill("424242424242");
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+    await frame.getByLabel("Number").fill("378282246310005");
+    await expect(frame.getByText("Your CVC is invalid")).toBeVisible();
+  });
+
   test("clean theme matches snapshot", async ({ page }) => {
     await page.evaluate(() => {
       const card = window.evervault.ui.card({
