@@ -811,16 +811,18 @@ export function Card({ config }: { config: CardConfig }) {
 
   return (
     <>
-      <fieldset
-        ev-component="card"
-        ev-valid={hasErrors ? "false" : "true"}
-        ev-fields={fields}
-        // A field list says nothing about layout, so the card lays it out; a
-        // declared tree is laid out exactly as written.
-        ev-layout={declaredTree ? undefined : "auto"}
-      >
-        {nodes.map(renderNode)}
-      </fieldset>
+      <form noValidate onSubmit={(event) => event.preventDefault()}>
+        <fieldset
+          ev-component="card"
+          ev-valid={hasErrors ? "false" : "true"}
+          ev-fields={fields}
+          // A field list says nothing about layout, so the card lays it out; a
+          // declared tree is laid out exactly as written.
+          ev-layout={declaredTree ? undefined : "auto"}
+        >
+          {nodes.map(renderNode)}
+        </fieldset>
+      </form>
 
       {/* Outside the fieldset, so the card's layout never counts the frame. */}
       {threeDS.method && (

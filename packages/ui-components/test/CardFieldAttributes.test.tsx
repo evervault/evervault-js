@@ -86,6 +86,33 @@ describe("autocomplete", () => {
   });
 });
 
+describe("autofill grouping", () => {
+  it("puts every card field in one form so the browser autofills them together", async () => {
+    const container = card({}, [
+      node("name"),
+      node("number"),
+      node("expiry"),
+      node("cvc"),
+    ]);
+
+    const form = input(container, "number").form;
+
+    expect(form).not.toBeNull();
+    expect(input(container, "name").form).toBe(form);
+    expect(input(container, "expiry").form).toBe(form);
+    expect(input(container, "cvc").form).toBe(form);
+  });
+
+  it("does not submit the card form", async () => {
+    const container = card({}, [node("number")]);
+    const form = input(container, "number").form!;
+
+    const submitted = fireEvent.submit(form);
+
+    expect(submitted).toBe(false);
+  });
+});
+
 describe("autofocus", () => {
   it("focuses the field declaring autofocus", async () => {
     const container = card({}, [
