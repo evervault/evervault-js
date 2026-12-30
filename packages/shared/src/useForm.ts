@@ -81,15 +81,10 @@ export function useForm<T extends object>({
       const nextValues = { ...values, [field]: value };
       setValues((p) => ({ ...p, [field]: value }));
 
-      const isNumberIncomplete =
-        field === "number" &&
-        validators.current["number" as keyof T]?.(nextValues) !== undefined;
-
       setErrors((previousErrors) => {
         const fieldsToValidate: string[] = Object.keys(previousErrors ?? {});
         if (
           field === "number" &&
-          !isNumberIncomplete &&
           previousErrors?.["cvc" as keyof T] == null &&
           nextValues?.["cvc" as keyof T] &&
           blurred.current.has("cvc" as keyof T)
@@ -99,11 +94,6 @@ export function useForm<T extends object>({
 
         const nextErrors: Partial<Record<keyof T, string>> = {};
         fieldsToValidate.forEach((key) => {
-          if (isNumberIncomplete && key === "cvc") {
-            nextErrors[key as keyof T] = previousErrors?.[key as keyof T];
-            return;
-          }
-
           const validator = validators.current?.[key as keyof T];
           if (!validator) return;
           const error = validator(nextValues);
