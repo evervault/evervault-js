@@ -35,6 +35,7 @@
     "vendor:ios": "node scripts/vendor-spm-dependencies.mjs",
     "prepack": "pnpm vendor:ios",
     "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "test:watch": "vitest --watch"
   },
   "peerDependencies": {

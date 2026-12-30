@@ -152,7 +152,10 @@ export const Card = forwardRef<Card, CardProps>(function Card(
 
       return {
         values: {},
-        errors: { ...result.errors, fields } as FieldErrors<CardFormValues>,
+        errors: {
+          ...result.errors,
+          fields,
+        } as unknown as FieldErrors<CardFormValues>,
       };
     },
     [acceptedBrands]

@@ -4,6 +4,7 @@ import {
   validateCVC,
   CardNumberValidationResult,
 } from "@evervault/card-validator";
+import { CARD_BRAND_NAMES } from "./types";
 import type { CardBrandName, CardField, CardPayload } from "./types";
 import { type CardFormValues } from "./schema";
 import { DeepPartial, UseFormReturn } from "react-hook-form";
@@ -144,7 +145,7 @@ export async function formatPayload(
     card: {
       name: values.name ?? null,
       brand,
-      localBrands,
+      localBrands: localBrands.filter(isCardBrandName),
       bin,
       lastFour,
       expiry: formatExpiry(values.expiry ?? ""),
@@ -228,6 +229,10 @@ export function nameMatches(name: string, settings: CardFieldSettings = {}) {
   return !pattern || pattern.test(name);
 }
 
+function isCardBrandName(brand: string): brand is CardBrandName {
+  return (CARD_BRAND_NAMES as readonly string[]).includes(brand);
+}
+
 export function isAcceptedBrand(
   acceptedBrands: CardBrandName[] | undefined,
   cardNumberValidationResult: CardNumberValidationResult
@@ -237,7 +242,7 @@ export function isAcceptedBrand(
   if (!cardNumberValidationResult.isValid) return false;
   const { brand, localBrands } = cardNumberValidationResult;
 
-  const acceptedBrandsSet = new Set(acceptedBrands);
+  const acceptedBrandsSet = new Set<string>(acceptedBrands);
 
   const isBrandAccepted = brand !== null && acceptedBrandsSet.has(brand);
   const isLocalBrandAccepted = localBrands.some((localBrand) =>

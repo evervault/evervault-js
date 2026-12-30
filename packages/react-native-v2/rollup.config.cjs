@@ -81,6 +81,7 @@ module.exports = defineConfig([
       typescript({
         declaration: false,
         declarationMap: false,
+        noEmitOnError: true,
       }),
       platformResolution(),
     ],
@@ -102,6 +103,7 @@ module.exports = defineConfig([
         declaration: true,
         declarationDir: "build/esm",
         declarationMap: false,
+        noEmitOnError: true,
       }),
       platformResolution(),
     ],
