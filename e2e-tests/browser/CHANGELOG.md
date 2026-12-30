@@ -1,5 +1,12 @@
 # @evervault/browser-e2e-tests
 
+## 1.0.53
+
+### Patch Changes
+
+- Updated dependencies [db0c9a7]
+  - @evervault/browser@2.74.1
+
 ## 1.0.52
 
 ### Patch Changes

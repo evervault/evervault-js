@@ -1,5 +1,12 @@
 # @evervault/inputs
 
+## 2.18.59
+
+### Patch Changes
+
+- Updated dependencies [db0c9a7]
+  - @evervault/browser@2.74.1
+
 ## 2.18.58
 
 ### Patch Changes

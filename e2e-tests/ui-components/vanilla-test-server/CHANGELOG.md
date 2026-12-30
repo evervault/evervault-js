@@ -1,5 +1,12 @@
 # e2e-tests-ui-components-vanilla-server
 
+## 0.0.87
+
+### Patch Changes
+
+- Updated dependencies [db0c9a7]
+  - @evervault/browser@2.74.1
+
 ## 0.0.86
 
 ### Patch Changes
