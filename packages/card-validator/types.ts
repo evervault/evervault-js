@@ -1,4 +1,6 @@
-import { CardBrandName } from "types";
+import type { CardBrandName } from "types";
+
+export type { CardBrandName };
 
 export type NumberValidationRules = {
   luhnCheck: boolean;

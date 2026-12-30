@@ -1,5 +1,6 @@
 import { luhn10 } from "./lunh";
 import type {
+  CardBrandName,
   CardCVCValidationResult,
   CardExpiryValidationResult,
   CardNumberValidationResult,
@@ -121,6 +122,10 @@ export function validateNumber(
       : null,
     isValid: isValid,
   };
+}
+
+export function isDefaultCardBrand(brand: string): brand is CardBrandName {
+  return defaultBrands.some((defaultBrand) => defaultBrand.name === brand);
 }
 
 export function validateCVC(

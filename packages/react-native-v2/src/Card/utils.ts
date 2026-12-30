@@ -3,6 +3,7 @@ import {
   validateExpiry,
   validateCVC,
   CardNumberValidationResult,
+  isDefaultCardBrand,
 } from "@evervault/card-validator";
 import type { CardBrandName, CardField, CardPayload } from "./types";
 import { type CardFormValues } from "./schema";
@@ -144,7 +145,7 @@ export async function formatPayload(
     card: {
       name: values.name ?? null,
       brand,
-      localBrands,
+      localBrands: localBrands.filter(isDefaultCardBrand),
       bin,
       lastFour,
       expiry: formatExpiry(values.expiry ?? ""),
@@ -237,7 +238,7 @@ export function isAcceptedBrand(
   if (!cardNumberValidationResult.isValid) return false;
   const { brand, localBrands } = cardNumberValidationResult;
 
-  const acceptedBrandsSet = new Set(acceptedBrands);
+  const acceptedBrandsSet = new Set<string>(acceptedBrands);
 
   const isBrandAccepted = brand !== null && acceptedBrandsSet.has(brand);
   const isLocalBrandAccepted = localBrands.some((localBrand) =>
