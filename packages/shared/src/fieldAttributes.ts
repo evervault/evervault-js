@@ -13,22 +13,24 @@ const COMMON = [
   ["placeholder", "text"],
   ["tooltip", "text"],
   ["autoFocus", "flag"],
-  ["autoProgress", "flag"],
   ["errorMessage", "text"],
 ] as const;
 
+// The cardholder name has no length at which it is full, so it never
+// auto-progresses and doesn't take the setting.
+const AUTO_PROGRESS = [["autoProgress", "flag"]] as const;
+
+const HOLDER_ATTRIBUTES = [...COMMON, ["autoComplete", "switch"]] as const;
+
 export const CARD_FIELD_ATTRIBUTES = [
   ...COMMON,
+  ...AUTO_PROGRESS,
   ["autoComplete", "switch"],
 ] as const;
 
 // The attributes each field of the card takes, wherever it is declared.
 export const FIELD_ATTRIBUTES = {
-  name: [
-    ...CARD_FIELD_ATTRIBUTES,
-    ["defaultValue", "text"],
-    ["pattern", "text"],
-  ],
+  name: [...HOLDER_ATTRIBUTES, ["defaultValue", "text"], ["pattern", "text"]],
   number: [
     ...CARD_FIELD_ATTRIBUTES,
     ["iconPosition", "text"],
@@ -46,6 +48,7 @@ export const FIELD_ATTRIBUTES = {
   // The customer's own field: `autocomplete` takes a browser token too.
   field: [
     ...COMMON,
+    ...AUTO_PROGRESS,
     ["autoComplete", "text"],
     ["name", "text"],
     ["type", "text"],

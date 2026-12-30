@@ -107,18 +107,24 @@ describe("card elements", () => {
     );
   });
 
+  it("doesn't carry autoProgress onto the cardholder name", () => {
+    // @ts-expect-error The cardholder name doesn't take autoProgress.
+    expect(html(<CardHolder autoProgress />)).toBe(
+      "<ev-card-holder></ev-card-holder>",
+    );
+  });
+
   it("carries every setting each card field element takes", () => {
     expect(
       html(
         <CardHolder
           defaultValue="Jane Doe"
           pattern="[A-Za-z ]+"
-          autoProgress
           errorMessage="Check the name"
         />,
       ),
     ).toBe(
-      '<ev-card-holder autoprogress="" errormessage="Check the name" defaultvalue="Jane Doe" pattern="[A-Za-z ]+"></ev-card-holder>',
+      '<ev-card-holder errormessage="Check the name" defaultvalue="Jane Doe" pattern="[A-Za-z ]+"></ev-card-holder>',
     );
     expect(
       html(<CardNumber unsupportedBrandMessage="Visa or Mastercard only" />),

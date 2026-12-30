@@ -131,6 +131,22 @@ describe("Card auto-advance", () => {
     await waitFor(() => expect(document.activeElement?.id).toBe("number"));
   });
 
+  it("never advances from the cardholder name", async () => {
+    const { container } = render(
+      <Card
+        config={{
+          autoProgress: true,
+          fields: [node("name", "name", { autoprogress: "" }), node("number")],
+        }}
+      />,
+    );
+
+    await userEvent.type(input(container, "name"), "A".repeat(200));
+
+    await settle();
+    expect(document.activeElement?.id).toBe("name");
+  });
+
   it("does not move focus past the last field", async () => {
     const { container } = declared(["expiry", "number"]);
 

@@ -95,7 +95,10 @@ export interface CardCvcProps extends CardFieldBaseProps {
   allow3DigitAmex?: boolean;
 }
 
-export interface CardHolderProps extends CardFieldBaseProps {
+export interface CardHolderProps extends Omit<
+  CardFieldBaseProps,
+  "autoProgress"
+> {
   /**
    * The name the field starts with. A changed default replaces only a name
    * the shopper hasn't changed.

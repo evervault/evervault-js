@@ -38,6 +38,10 @@ describe("fieldProps", () => {
     );
   });
 
+  it("doesn't map autoprogress onto the cardholder name", () => {
+    expect(fieldProps(node("name", { autoprogress: "" }))).toEqual({});
+  });
+
   it("ignores attributes no field understands", () => {
     expect(fieldProps(node("number", { class: "mine", id: "number" }))).toEqual(
       {},
