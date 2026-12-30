@@ -180,7 +180,7 @@ describe("field settings", () => {
       await waitFor(() => expect(lastPayload(onChange).errors).toEqual({}));
     });
 
-    it("refuses a security code while the number is not valid", async () => {
+    it("accepts a security code while the number is not complete", async () => {
       const { onChange, getByTestId } = await renderCard(
         <>
           <CardNumber testID="number" />
@@ -193,7 +193,29 @@ describe("field settings", () => {
       await typeAndLeave(getByTestId("cvc"), "123");
 
       await waitFor(() =>
-        expect(lastPayload(onChange).errors.cvc).toBe("Invalid CVC")
+        expect(lastPayload(onChange).card.cvc).toBe(encryptedValue)
+      );
+      expect(lastPayload(onChange).errors.cvc).toBeUndefined();
+    });
+
+    it("keeps a left security code accepted while the number is edited", async () => {
+      const { onChange, getByTestId } = await renderCard(
+        <>
+          <CardNumber testID="number" />
+          <CardCvc testID="cvc" />
+        </>
+      );
+
+      const user = userEvent.setup();
+      await user.type(getByTestId("number"), VISA);
+      await typeAndLeave(getByTestId("cvc"), "123");
+      await user.type(getByTestId("number"), "{Backspace}{Backspace}{Backspace}");
+
+      await waitFor(() =>
+        expect(lastPayload(onChange)).toMatchObject({
+          errors: {},
+          card: { number: null, cvc: encryptedValue },
+        })
       );
     });
 
@@ -301,6 +323,32 @@ describe("field settings", () => {
           errors: {},
           isValid: true,
         })
+      );
+    });
+
+    it("checks a refused Amex security code again only once the number is complete", async () => {
+      const { onChange, getByTestId } = await renderCard(
+        <>
+          <CardNumber testID="number" />
+          <CardCvc testID="cvc" allow3DigitAmex={false} />
+        </>
+      );
+
+      const user = userEvent.setup();
+      await user.type(getByTestId("number"), AMEX);
+      await typeAndLeave(getByTestId("cvc"), "123");
+      await waitFor(() =>
+        expect(lastPayload(onChange).errors.cvc).toBe("Invalid CVC")
+      );
+
+      await user.type(getByTestId("number"), "{Backspace}");
+      await waitFor(() =>
+        expect(lastPayload(onChange).errors.cvc).toBeUndefined()
+      );
+
+      await user.type(getByTestId("number"), "5");
+      await waitFor(() =>
+        expect(lastPayload(onChange).errors.cvc).toBe("Invalid CVC")
       );
     });
 

@@ -1,8 +1,4 @@
-import {
-  validateNumber,
-  validateCVC,
-  validateExpiry,
-} from "@evervault/card-validator";
+import { validateNumber, validateExpiry } from "@evervault/card-validator";
 import { useEvervault } from "@evervault/react";
 import {
   useCallback,
@@ -22,7 +18,7 @@ import {
   declaredExpiry,
   declaredProps,
   fieldProps,
-  isRefusedAmexCvc,
+  isCvcAccepted,
   skippedNodes,
   useForm,
   useTranslations,
@@ -265,17 +261,11 @@ export function Card({ config }: { config: CardConfig }) {
       if (!fields.includes("cvc")) return undefined;
       if (cvcOptional && values.cvc.length === 0) return undefined;
 
-      const cardValidation = validateNumber(values.number, { customBrands });
-      const cvcValidation = validateCVC(values.cvc, values.number, {
-        customBrands,
-      });
-
-      if (!cvcValidation.isValid) {
-        return "invalid";
-      }
-
       if (
-        isRefusedAmexCvc(values.cvc, cardValidation.brand, allow3DigitAmexCVC)
+        !isCvcAccepted(values.cvc, values.number, {
+          allow3DigitAmex: allow3DigitAmexCVC,
+          customBrands,
+        })
       ) {
         return "invalid";
       }

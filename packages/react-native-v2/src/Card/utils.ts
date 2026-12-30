@@ -1,7 +1,6 @@
 import {
   validateNumber,
   validateExpiry,
-  validateCVC,
   CardNumberValidationResult,
 } from "@evervault/card-validator";
 import type { CardBrandName, CardField, CardPayload } from "./types";
@@ -12,7 +11,7 @@ import type { CardInput } from "shared/cardSpec";
 import { compilePattern } from "shared/customField";
 import type { CustomFieldProps } from "shared/customField";
 import type { CardFieldSettings } from "shared/cardFieldSettings";
-import { isRefusedAmexCvc } from "shared/cvc";
+import { isCvcAccepted } from "shared/cvc";
 import type { DeclaredExpiry } from "shared/expiry";
 import type { FieldProps } from "shared/fieldProps";
 import { customFieldKey, customFieldMessage } from "./customFields";
@@ -116,7 +115,6 @@ export async function formatPayload(
   }
 
   const settings = context.fieldSettings ?? {};
-  const { cvc } = validateCVC(values.cvc ?? "", number);
   const isCvcValid = isCvcAccepted(values.cvc ?? "", number, settings.cvc);
 
   const formErrors = context.form.formState.errors;
@@ -149,7 +147,7 @@ export async function formatPayload(
       lastFour,
       expiry: formatExpiry(values.expiry ?? ""),
       number: isNumberValid ? await context.encrypt(number) : null,
-      cvc: isCvcValid ? await context.encrypt(cvc ?? "") : null,
+      cvc: isCvcValid ? await context.encrypt(values.cvc ?? "") : null,
     },
     ...(custom && { fields: custom.fields }),
     isComplete: isComplete && customComplete,
@@ -189,22 +187,6 @@ export function areValuesComplete(
   }
 
   return true;
-}
-
-// Valid for the card number and allowed by allow3DigitAmex.
-export function isCvcAccepted(
-  cvc: string,
-  number: string,
-  settings: CardFieldSettings = {}
-) {
-  return (
-    validateCVC(cvc, number).isValid &&
-    !isRefusedAmexCvc(
-      cvc,
-      validateNumber(number).brand,
-      settings.allow3DigitAmex
-    )
-  );
 }
 
 // Also true for an empty CVC when it's optional.

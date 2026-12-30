@@ -1,12 +1,10 @@
 import {
   validateNumber,
   validateExpiry,
-  validateCVC,
   CardNumberValidationResult,
-  CardNumberValidationOptions,
 } from "@evervault/card-validator";
 import { PromisifiedEvervaultClient } from "@evervault/react";
-import { customFieldError, isRefusedAmexCvc, UseFormReturn } from "shared";
+import { customFieldError, isCvcAccepted, UseFormReturn } from "shared";
 import type { CustomFieldError, CustomFieldProps } from "shared";
 import { ICONS } from "./icons";
 import { MagStripeData } from "./useCardReader";
@@ -59,9 +57,12 @@ export async function changePayload(
       lastFour,
       number: isValidCardNumber ? await encryptedNumber(ev, number) : null,
       expiry: formatExpiry(expiry),
-      cvc: await encryptedCVC(ev, cvc, number, {
+      cvc: isCvcAccepted(cvc, number, {
+        allow3DigitAmex: opts?.allow3DigitAmexCVC,
         customBrands: opts?.customBrands,
-      }),
+      })
+        ? await ev.encrypt(cvc)
+        : null,
     },
     fields: await encryptedFields(ev, checked),
     isValid: form.isValid,
@@ -139,20 +140,11 @@ function isComplete(
     fields.includes("cvc") &&
     !(opts?.cvcOptional && form.values.cvc.length === 0)
   ) {
-    const cardValidation = validateNumber(form.values.number, {
-      customBrands: opts?.customBrands,
-    });
-    const cvcValidation = validateCVC(form.values.cvc, form.values.number, {
-      customBrands: opts?.customBrands,
-    });
-    if (!cvcValidation.isValid) return false;
-
     if (
-      isRefusedAmexCvc(
-        form.values.cvc,
-        cardValidation.brand,
-        opts?.allow3DigitAmexCVC,
-      )
+      !isCvcAccepted(form.values.cvc, form.values.number, {
+        allow3DigitAmex: opts?.allow3DigitAmexCVC,
+        customBrands: opts?.customBrands,
+      })
     ) {
       return false;
     }
@@ -237,18 +229,6 @@ async function encryptedFields(
   );
 
   return Object.fromEntries(entries);
-}
-
-async function encryptedCVC(
-  ev: PromisifiedEvervaultClient,
-  cvc: string,
-  cardNumber: string,
-  opts?: CardNumberValidationOptions,
-) {
-  const { isValid } = validateCVC(cvc, cardNumber, opts);
-
-  if (!isValid) return null;
-  return ev.encrypt(cvc);
 }
 
 export function collectIcons(icons: boolean | Partial<CardIcons>) {

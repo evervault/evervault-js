@@ -773,6 +773,42 @@ test.describe("card component", () => {
     await expect(frame.getByText("Your CVC is invalid")).toBeVisible();
   });
 
+  test("shows no CVC error for a CVC left before the number is complete", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      window.card = window.evervault.ui.card();
+      window.card.mount("#form");
+    });
+
+    const frame = page.frameLocator("iframe[data-evervault]");
+    await frame.getByLabel("Number").fill("4242");
+    await frame.getByLabel("CVC").fill("123");
+    await frame.getByLabel("CVC").blur();
+    await page.evaluate(() => window.card.validate());
+    await expect(frame.getByText("Your card number is invalid")).toBeVisible();
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+  });
+
+  test("clears a refused Amex CVC error while the number is incomplete", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const card = window.evervault.ui.card({ allow3DigitAmexCVC: false });
+      card.mount("#form");
+    });
+
+    const frame = page.frameLocator("iframe[data-evervault]");
+    await frame.getByLabel("Number").fill("378282246310005");
+    await frame.getByLabel("CVC").fill("123");
+    await frame.getByLabel("CVC").blur();
+    await expect(frame.getByText("Your CVC is invalid")).toBeVisible();
+    await frame.getByLabel("Number").fill("37828224631000");
+    await expect(frame.getByText("Your CVC is invalid")).toBeHidden();
+    await frame.getByLabel("Number").fill("378282246310005");
+    await expect(frame.getByText("Your CVC is invalid")).toBeVisible();
+  });
+
   test("clean theme matches snapshot", async ({ page }) => {
     await page.evaluate(() => {
       const card = window.evervault.ui.card({
