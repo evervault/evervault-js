@@ -67,7 +67,7 @@ catalog:
   prettier: ^3.9.10
   react: 19.2.7
   react-dom: 19.2.7
-  react-native: 0.79.6
+  react-native: 0.89.1
   react-native-builder-bob: ^0.23.2
   react-native-gesture-handler: ~2.24.0
   react-native-mask-input: ^1.2.3
