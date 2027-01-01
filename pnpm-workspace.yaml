@@ -14,6 +14,8 @@ catalog:
   "@inquirer/prompts": ^8.3.0
   "@peculiar/webcrypto": ^1.5.0
   "@playwright/test": ^1.63.0
+  "@react-native/community-cli-plugin": 0.89.1
+  "@react-native/jest-preset": 0.89.1
   "@swc/core": ^1.4.11
   "@types/applepayjs": ^14.0.9
   "@types/googlepay": ^0.7.12
@@ -67,7 +69,7 @@ catalog:
   prettier: ^3.9.10
   react: 19.2.7
   react-dom: 19.2.7
-  react-native: 0.79.6
+  react-native: 0.89.1
   react-native-builder-bob: ^0.23.2
   react-native-gesture-handler: ~2.24.0
   react-native-mask-input: ^1.2.3

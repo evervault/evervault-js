@@ -56,7 +56,8 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@react-native-community/cli": "^20.2.0",
+    "@react-native-community/cli": "^21.1.2",
+    "@react-native/community-cli-plugin": "catalog:",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.0",
     "@srsholmes/vitest-react-native": "^0.1.5",
