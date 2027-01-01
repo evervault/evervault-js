@@ -15,7 +15,7 @@ import {
 import {
   StyleProp,
   Text,
-  TextInput,
+  TextInputInstance,
   TextInputProps,
   TextStyle,
   View,
@@ -50,7 +50,7 @@ export const FocusOrderContext = createContext<FocusOrderContextValue>({
 });
 
 export type EvervaultInput = Pick<
-  TextInput,
+  TextInputInstance,
   | "isFocused"
   | "focus"
   | "blur"
@@ -62,8 +62,8 @@ export type EvervaultInput = Pick<
 
 function useForwardedInputRef(
   ref: ForwardedRef<EvervaultInput>
-): RefObject<TextInput | null> {
-  const inputRef = useRef<TextInput>(null);
+): RefObject<TextInputInstance | null> {
+  const inputRef = useRef<TextInputInstance>(null);
 
   useImperativeHandle<EvervaultInput, EvervaultInput>(
     ref,

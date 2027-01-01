@@ -62,6 +62,7 @@
     "react-native-webview": "catalog:"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "catalog:",
     "@types/jest": "catalog:",
     "@types/react": "catalog:",
     "del-cli": "catalog:",
